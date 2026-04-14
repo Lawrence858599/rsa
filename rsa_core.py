@@ -27,15 +27,22 @@ class ParDeChavesRSA:
     e: int
     d: int
 
+    # Retorna a chave pública (e, n) pronta para uso na criptografia.
+    # Exemplo: par.chave_publica -> ChavePublica(e=3, n=391)
     @property
     def chave_publica(self) -> ChavePublica:
         return ChavePublica(e=self.e, n=self.n)
 
+    # Retorna a chave privada (d, n) pronta para uso na descriptografia.
+    # Exemplo: par.chave_privada -> ChavePrivada(d=235, n=391)
     @property
     def chave_privada(self) -> ChavePrivada:
         return ChavePrivada(d=self.d, n=self.n)
 
 
+# Gera o par de chaves RSA a partir de `p`, `q` e opcionalmente `e`.
+# Valida primalidade, calcula `n`, `phi` e encontra `d` como inverso modular de `e` em `phi`.
+# Exemplo: gerar_chaves(17, 23, 3) -> ParDeChavesRSA(..., n=391, phi=352, e=3, d=235)
 def gerar_chaves(p: int = 17, q: int = 23, e: int | None = 3) -> ParDeChavesRSA:
     if not verificar_primo(p) or not verificar_primo(q):
         raise ValueError("p e q precisam ser numeros primos.")
@@ -57,16 +64,25 @@ def gerar_chaves(p: int = 17, q: int = 23, e: int | None = 3) -> ParDeChavesRSA:
     return ParDeChavesRSA(p=p, q=q, n=n, phi=phi, e=e, d=d)
 
 
+# Criptografa uma mensagem texto usando a chave pública.
+# Converte texto em blocos numéricos e aplica RSA: c = m^e mod n.
+# Exemplo: criptografar("ab", ChavePublica(e=3, n=391)) -> [74, 388]
 def criptografar(mensagem: str, chave_publica: ChavePublica) -> list[int]:
     blocos = texto_para_blocos(mensagem, chave_publica.n)
     return [pow(bloco, chave_publica.e, chave_publica.n) for bloco in blocos]
 
 
+# Descriptografa blocos criptografados usando a chave privada.
+# Aplica RSA: m = c^d mod n e reconstrói o texto original.
+# Exemplo: descriptografar([74, 388], ChavePrivada(d=235, n=391)) -> "ab"
 def descriptografar(blocos_criptografados: Iterable[int], chave_privada: ChavePrivada) -> str:
     blocos_decifrados = [pow(bloco, chave_privada.d, chave_privada.n) for bloco in blocos_criptografados]
     return blocos_para_texto(blocos_decifrados)
 
 
+# Executa um fluxo completo de demonstração do RSA (geração, criptografia e descriptografia).
+# Retorna um dicionário com valores intermediários para estudo/depuração.
+# Exemplo: demonstrar_exemplo_completo("ab", 17, 23, 3) -> {"mensagem_recuperada": "ab", ...}
 def demonstrar_exemplo_completo(
     mensagem: str = "ab",
     p: int = 17,
@@ -94,6 +110,9 @@ def demonstrar_exemplo_completo(
     }
 
 
+# Escolhe automaticamente um expoente público `e` válido para um dado `phi`.
+# Primeiro tenta candidatos comuns (3, 5, 17, 257) e depois busca ímpares coprimos.
+# Exemplo: _escolher_e(352) -> 3
 def _escolher_e(phi: int) -> int:
     for candidato in (3, 5, 17, 257):
         if candidato < phi and mdc(candidato, phi) == 1:
