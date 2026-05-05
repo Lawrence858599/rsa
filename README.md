@@ -77,3 +77,31 @@ Esta implementacao e educacional e insegura para producao. Ela usa primos pequen
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+## Script extra: brute force didatico (quebra por fatoracao)
+
+Foi adicionado um script separado para demonstrar, de forma educacional, como chaves pequenas de RSA podem ser quebradas por fatoracao de `n`.
+
+- Arquivo: `bruteforce_rsa.py`
+- Tecnica: busca de fatores de `n` (trial division) com processos em paralelo.
+- Objetivo: mostrar por que RSA com numeros pequenos e inseguro.
+
+Exemplo com os valores padrao do projeto (`n=391`, `e=3`):
+
+```bash
+python bruteforce_rsa.py
+```
+
+Exemplo recuperando tambem uma mensagem criptografada (`"ab"` -> `79,55`):
+
+```bash
+python bruteforce_rsa.py --n 391 --e 3 --blocos "79, 55"
+```
+
+Exemplo ajustando paralelismo:
+
+```bash
+python bruteforce_rsa.py --n 391 --e 3 --workers 8
+```
+
+> Importante: este script e apenas para estudo e demonstracao de vulnerabilidade em parametros pequenos.
